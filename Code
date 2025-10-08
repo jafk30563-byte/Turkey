@@ -1,0 +1,245 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrer — Monde de la Turquie</title>
+<style>
+  :root{
+    --bg:#0e1b2a;
+    --size:min(72vmin,460px); /* taille du médaillon */
+    --fade-t:1000ms;          /* durée de la dissolution */
+    --blink-every:4200ms;     /* fréquence du clignement */
+    --blink-time:220ms;       /* durée de fermeture des paupières */
+    --pop-t:380ms;            /* petit pop au clic */
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    display:grid;place-items:center;background:var(--bg);color:#e6edf3;
+    font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
+  }
+  .wrap{display:grid;gap:20px;place-items:center;text-align:center}
+  .title{font-weight:650;font-size:22px;margin-bottom:4px}
+
+  /* Scène + médaillon (parallax léger) */
+  .stage{width:var(--size);height:var(--size);position:relative;perspective:900px}
+  .medallion{
+    width:100%;height:100%;cursor:pointer;outline:none;border-radius:50%;
+    transform-style:preserve-3d;transition:transform 240ms ease, filter 240ms ease;
+    filter:drop-shadow(0 18px 42px rgba(0,0,0,.46));
+    animation:pulse 3000ms ease-in-out infinite;
+  }
+  .medallion:hover{transform:rotateX(6deg) rotateY(-6deg) scale(1.02)}
+  .medallion.pop{animation:pop var(--pop-t) ease}
+  @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+  @keyframes pulse{
+    0%,100%{filter:drop-shadow(0 18px 42px rgba(0,0,0,.46))}
+    50%{filter:drop-shadow(0 22px 52px rgba(0,0,0,.54))}
+  }
+
+  /* Voile de dissolution (grain + fondu radial) */
+  .veil{
+    position:fixed;inset:0;pointer-events:none;opacity:0;
+    background:
+      radial-gradient(120% 90% at 50% 50%, #ffffff 0%, #ffffff 55%, #ffffff 65%, rgba(255,255,255,.96) 75%, rgba(255,255,255,.92) 85%, rgba(255,255,255,.88) 100%),
+      url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.06"/></svg>');
+    background-size:cover, 180px 180px;
+    mix-blend-mode:normal;
+    transition:opacity var(--fade-t) ease;
+  }
+  .veil.show{opacity:1}
+
+  /* Accessibilité */
+  .medallion:focus-visible{outline:3px solid #ffd76a;outline-offset:8px;border-radius:50%}
+</style>
+
+<div class="wrap">
+  <div class="title">Entrer dans le <em>monde de la Turquie</em></div>
+
+  <div class="stage">
+    <!-- Nazar détaillé en SVG, avec paupières pour “blink” -->
+    <svg id="nazar" class="medallion" role="button" tabindex="0" aria-label="Entrer"
+         viewBox="0 0 1000 1000">
+      <defs>
+        <!-- Anneaux & reflets -->
+        <radialGradient id="deepBlue" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#0f3e9b"/>
+          <stop offset="65%" stop-color="#0a3383"/>
+          <stop offset="100%" stop-color="#07255d"/>
+        </radialGradient>
+        <radialGradient id="whiteRing" cx="48%" cy="42%" r="55%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity=".98"/>
+          <stop offset="65%" stop-color="#f5f7ff" stop-opacity=".95"/>
+          <stop offset="100%" stop-color="#cfd8ff" stop-opacity=".9"/>
+        </radialGradient>
+        <radialGradient id="lightBlue" cx="50%" cy="55%" r="55%">
+          <stop offset="0%" stop-color="#7cc9ff"/>
+          <stop offset="70%" stop-color="#3aa6ff"/>
+          <stop offset="100%" stop-color="#208de8"/>
+        </radialGradient>
+        <radialGradient id="pupil" cx="48%" cy="50%" r="60%">
+          <stop offset="0%" stop-color="#0b1020"/>
+          <stop offset="100%" stop-color="#1a243c"/>
+        </radialGradient>
+
+        <!-- Reflets verriers -->
+        <radialGradient id="glassHighlight" cx="28%" cy="20%" r="65%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity=".35"/>
+          <stop offset="25%" stop-color="#ffffff" stop-opacity=".18"/>
+          <stop offset="60%" stop-color="#ffffff00"/>
+        </radialGradient>
+        <linearGradient id="rimGloss" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity=".12"/>
+          <stop offset="40%" stop-color="#ffffff00"/>
+          <stop offset="60%" stop-color="#ffffff00"/>
+          <stop offset="100%" stop-color="#ffffff22"/>
+        </linearGradient>
+
+        <!-- Texture verre légère -->
+        <filter id="glassNoise" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
+          <feColorMatrix type="saturate" values="0"/>
+          <feComponentTransfer>
+            <feFuncA type="table" tableValues="0 0 .04 .07 0"/>
+          </feComponentTransfer>
+          <feBlend in="SourceGraphic" in2="noise" mode="screen"/>
+        </filter>
+
+        <!-- Étincelles -->
+        <radialGradient id="spark" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+          <stop offset="100%" stop-color="#ffffff00"/>
+        </radialGradient>
+
+        <!-- Ornement discret -->
+        <linearGradient id="ornamentStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffd76a"/>
+          <stop offset="50%" stop-color="#f1b638"/>
+          <stop offset="100%" stop-color="#ffd76a"/>
+        </linearGradient>
+
+        <!-- Clip pour les paupières (blink) -->
+        <clipPath id="eyeCircle">
+          <circle cx="500" cy="500" r="470"/>
+        </clipPath>
+      </defs>
+
+      <!-- Anneau externe -->
+      <circle cx="500" cy="500" r="470" fill="url(#deepBlue)"/>
+      <circle cx="500" cy="500" r="472" fill="none" stroke="url(#ornamentStroke)" stroke-width="6" opacity=".75"/>
+
+      <!-- Motifs décoratifs -->
+      <g opacity=".28" transform="translate(500 500)">
+        <g id="arc">
+          <path d="M0,-380 C60,-380 110,-330 110,-270 C110,-240 90,-210 60,-200 C40,-210 20,-230 0,-250 C-20,-230 -40,-210 -60,-200 C-90,-210 -110,-240 -110,-270 C-110,-330 -60,-380 0,-380Z"
+                fill="none" stroke="url(#ornamentStroke)" stroke-width="3"/>
+        </g>
+        <use href="#arc" transform="rotate(45)"/>
+        <use href="#arc" transform="rotate(90)"/>
+        <use href="#arc" transform="rotate(135)"/>
+        <use href="#arc" transform="rotate(180)"/>
+        <use href="#arc" transform="rotate(225)"/>
+        <use href="#arc" transform="rotate(270)"/>
+        <use href="#arc" transform="rotate(315)"/>
+      </g>
+
+      <!-- Anneaux & pupille -->
+      <circle cx="500" cy="500" r="340" fill="url(#whiteRing)"/>
+      <circle cx="500" cy="500" r="250" fill="url(#lightBlue)"/>
+      <circle cx="500" cy="500" r="120" fill="url(#pupil)"/>
+
+      <!-- Reflets -->
+      <circle cx="500" cy="500" r="470" fill="url(#rimGloss)" opacity=".35"/>
+      <ellipse cx="360" cy="250" rx="150" ry="110" fill="url(#glassHighlight)"/>
+      <ellipse cx="640" cy="700" rx="80" ry="55" fill="#ffffff18"/>
+
+      <!-- Texture -->
+      <g filter="url(#glassNoise)">
+        <circle cx="500" cy="500" r="470" fill="#ffffff10"/>
+      </g>
+
+      <!-- Étincelles -->
+      <g opacity=".9">
+        <circle cx="700" cy="280" r="20" fill="url(#spark)"/>
+        <circle cx="280" cy="690" r="14" fill="url(#spark)"/>
+        <circle cx="780" cy="560" r="10" fill="url(#spark)"/>
+      </g>
+
+      <!-- PAUPIÈRES (blink) -->
+      <g clip-path="url(#eyeCircle)" id="lids" opacity=".98">
+        <!-- Haut -->
+        <rect id="lidTop" x="-20" y="-520" width="1040" height="520" fill="#0e1b2a"/>
+        <!-- Bas -->
+        <rect id="lidBot" x="-20" y="1000" width="1040" height="520" fill="#0e1b2a"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<script>
+  // 🔗 Remplace par l’URL de ta page suivante
+  const DEST_URL = "https://sites.google.com/ton-site/monde-de-la-turquie";
+  const FADE_MS = 1000;
+  const BLINK_EVERY = 4200;  // intervalle entre clignements
+  const BLINK_TIME  = 220;   // fermeture
+
+  const nazar = document.getElementById('nazar');
+  const veil  = document.getElementById('veil');
+  const lidTop = document.getElementById('lidTop');
+  const lidBot = document.getElementById('lidBot');
+
+  /* Dissolution + redirection */
+  function dissolveAndGo(){
+    veil.classList.add('show');
+    setTimeout(()=>{
+      try { window.top.location.href = DEST_URL; }
+      catch(e){ window.location.href = DEST_URL; }
+    }, FADE_MS);
+  }
+
+  function handleEnter(){
+    // petit “pop”
+    nazar.classList.remove('pop'); void nazar.offsetWidth; nazar.classList.add('pop');
+    // lance la dissolution après un bref instant
+    setTimeout(dissolveAndGo, 260);
+  }
+
+  nazar.addEventListener('click', handleEnter);
+  nazar.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); handleEnter(); }});
+
+  /* Parallax léger (optionnel, desktop) */
+  (function(){
+    const maxTilt = 8;
+    let rect;
+    function onMove(e){
+      rect = rect || nazar.getBoundingClientRect();
+      const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+      const dx = (e.clientX - cx)/rect.width, dy = (e.clientY - cy)/rect.height;
+      nazar.style.transform = `rotateX(${dy*maxTilt}deg) rotateY(${dx*-maxTilt}deg)`;
+    }
+    function reset(){ nazar.style.transform=''; rect=null; }
+    nazar.addEventListener('mousemove', onMove);
+    nazar.addEventListener('mouseleave', reset);
+    nazar.addEventListener('touchstart', ()=>{}, {passive:true});
+  })();
+
+  /* Clignement (blink) automatique des paupières */
+  function blinkOnce(){
+    // ferme
+    lidTop.style.transition = `transform ${BLINK_TIME}ms ease`;
+    lidBot.style.transition = `transform ${BLINK_TIME}ms ease`;
+    lidTop.style.transform = `translateY(520px)`;
+    lidBot.style.transform = `translateY(-520px)`;
+    // rouvre
+    setTimeout(()=>{
+      lidTop.style.transform = `translateY(0)`;
+      lidBot.style.transform = `translateY(0)`;
+    }, BLINK_TIME);
+  }
+  // boucle de clignements
+  setInterval(blinkOnce, BLINK_EVERY);
+
+  // premier clignement après un court délai pour le “wow”
+  setTimeout(blinkOnce, 1200);
+</script>
